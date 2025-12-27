@@ -246,7 +246,7 @@ Fe^3+ + 3OH^- -> Fe(OH)3(s)↓"></textarea>
 
             <div class="example-item" onclick="useExample(3)">
                 <div class="example-before">입력: N2(g) + 3H2(g) <-> 2NH3(g)</div>
-                <div class="example-after">결과: N₂(g) + 3H₂(g) ⇌ 2NH₃(g)</div>
+                <div class="example-after">결과: N₂(g) + 3H₂(g) ⇄ 2NH₃(g)</div>
             </div>
 
             <div class="example-item" onclick="useExample(4)">
@@ -256,7 +256,7 @@ Fe^3+ + 3OH^- -> Fe(OH)3(s)↓"></textarea>
         </div>
 
         <div style="text-align: center; margin-top: 30px; padding-top: 20px; border-top: 2px solid #e0e0e0; color: #666; font-size: 0.9em;">
-            <p>오류문의: 오산고 정지수, osanchem@osan.hs.kr</p>
+            <p>제작자: 오산고 정지수 (osanchem@osan.hs.kr)</p>
         </div>
     </div>
 
@@ -289,7 +289,7 @@ Fe^3+ + 3OH^- -> Fe(OH)3(s)↓"></textarea>
             let output = input;
 
             // 화살표 변환
-            output = output.replace(/<->/g, '⇌');
+            output = output.replace(/<->/g, '⇄');
             output = output.replace(/->/g, '→');
             output = output.replace(/<-/g, '←');
 
