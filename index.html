@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>화학 반응식 변환기</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 900px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.9em;
+        }
+
+        .input-section, .output-section {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            font-family: 'Courier New', monospace;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        #input {
+            min-height: 120px;
+        }
+
+        #output {
+            min-height: 120px;
+            background-color: #f8f9fa;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-width: 120px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .examples {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 25px;
+        }
+
+        .examples h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .example-item {
+            background: white;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid #e0e0e0;
+        }
+
+        .example-item:hover {
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .example-before {
+            color: #666;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .example-after {
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #4caf50;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .help-text {
+            color: #666;
+            font-size: 0.85em;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.5em;
+            }
+
+            button {
+                min-width: 100px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚗️ 화학 반응식 변환기</h1>
+        <p class="subtitle">화학식을 입력하면 한글 문서에 붙여넣을 수 있는 형식으로 변환합니다</p>
+
+        <div class="input-section">
+            <label for="input">화학 반응식 입력</label>
+            <textarea id="input" placeholder="예: 2H2 + O2 -> 2H2O(l)
+2HCl(aq) + CaCO3(s) -> CaCl2(aq) + H2O(l) + CO2(g)↑
+Fe^3+ + 3OH^- -> Fe(OH)3(s)↓"></textarea>
+            <p class="help-text">
+                💡 사용법: 숫자는 그대로, 상태는 (s), (l), (g), (aq), 이온은 ^2+, ^3-, 화살표는 -> 또는 <-> 사용
+            </p>
+        </div>
+
+        <div class="button-group">
+            <button class="btn-primary" onclick="convert()">🔄 변환하기</button>
+            <button class="btn-secondary" onclick="copyToClipboard()">📋 복사하기</button>
+            <button class="btn-secondary" onclick="clearAll()">🗑️ 지우기</button>
+        </div>
+
+        <div class="output-section">
+            <label for="output">변환된 결과 (한글에 붙여넣기)</label>
+            <textarea id="output" readonly></textarea>
+        </div>
+
+        <div class="examples">
+            <h3>📚 예시 (클릭하면 입력창에 자동 입력)</h3>
+            
+            <div class="example-item" onclick="useExample(0)">
+                <div class="example-before">입력: 2H2 + O2 -> 2H2O</div>
+                <div class="example-after">결과: 2H₂ + O₂ → 2H₂O</div>
+            </div>
+
+            <div class="example-item" onclick="useExample(1)">
+                <div class="example-before">입력: 2HCl(aq) + CaCO3(s) -> CaCl2(aq) + H2O(l) + CO2(g)↑</div>
+                <div class="example-after">결과: 2HCl(aq) + CaCO₃(s) → CaCl₂(aq) + H₂O(l) + CO₂(g)↑</div>
+            </div>
+
+            <div class="example-item" onclick="useExample(2)">
+                <div class="example-before">입력: Fe^3+ + 3OH^- -> Fe(OH)3(s)↓</div>
+                <div class="example-after">결과: Fe³⁺ + 3OH⁻ → Fe(OH)₃(s)↓</div>
+            </div>
+
+            <div class="example-item" onclick="useExample(3)">
+                <div class="example-before">입력: N2(g) + 3H2(g) <-> 2NH3(g)</div>
+                <div class="example-after">결과: N₂(g) + 3H₂(g) ⇌ 2NH₃(g)</div>
+            </div>
+
+            <div class="example-item" onclick="useExample(4)">
+                <div class="example-before">입력: CH4 + 2O2 -> CO2 + 2H2O + 열</div>
+                <div class="example-after">결과: CH₄ + 2O₂ → CO₂ + 2H₂O + 열</div>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 30px; padding-top: 20px; border-top: 2px solid #e0e0e0; color: #666; font-size: 0.9em;">
+            <p>오류문의: 오산고 정지수, osanchem@osan.hs.kr</p>
+        </div>
+    </div>
+
+    <div class="notification" id="notification">📋 클립보드에 복사되었습니다!</div>
+
+    <script>
+        const examples = [
+            "2H2 + O2 -> 2H2O",
+            "2HCl(aq) + CaCO3(s) -> CaCl2(aq) + H2O(l) + CO2(g)↑",
+            "Fe^3+ + 3OH^- -> Fe(OH)3(s)↓",
+            "N2(g) + 3H2(g) <-> 2NH3(g)",
+            "CH4 + 2O2 -> CO2 + 2H2O + 열"
+        ];
+
+        // 아래첨자 변환 맵
+        const subscriptMap = {
+            '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄',
+            '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉'
+        };
+
+        // 위첨자 변환 맵
+        const superscriptMap = {
+            '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴',
+            '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹',
+            '+': '⁺', '-': '⁻'
+        };
+
+        function convert() {
+            const input = document.getElementById('input').value;
+            let output = input;
+
+            // 화살표 변환
+            output = output.replace(/<->/g, '⇌');
+            output = output.replace(/->/g, '→');
+            output = output.replace(/<-/g, '←');
+
+            // 이온 전하 변환 (^2+, ^3- 등)
+            output = output.replace(/\^([0-9+-]+)/g, (match, p1) => {
+                return p1.split('').map(char => superscriptMap[char] || char).join('');
+            });
+
+            // 화학식의 숫자를 아래첨자로 변환
+            // 원소 기호 뒤의 숫자만 변환 (계수는 제외)
+            output = output.replace(/([A-Z][a-z]?)([0-9]+)/g, (match, element, numbers) => {
+                const subscriptNumbers = numbers.split('').map(num => subscriptMap[num]).join('');
+                return element + subscriptNumbers;
+            });
+
+            // 괄호 안의 숫자도 아래첨자로 (예: (OH)3)
+            output = output.replace(/\)([0-9]+)/g, (match, numbers) => {
+                const subscriptNumbers = numbers.split('').map(num => subscriptMap[num]).join('');
+                return ')' + subscriptNumbers;
+            });
+
+            document.getElementById('output').value = output;
+        }
+
+        function copyToClipboard() {
+            const output = document.getElementById('output');
+            output.select();
+            document.execCommand('copy');
+            
+            showNotification();
+        }
+
+        function showNotification() {
+            const notification = document.getElementById('notification');
+            notification.classList.add('show');
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 2000);
+        }
+
+        function clearAll() {
+            document.getElementById('input').value = '';
+            document.getElementById('output').value = '';
+        }
+
+        function useExample(index) {
+            document.getElementById('input').value = examples[index];
+            convert();
+        }
+
+        // 입력 시 자동 변환
+        document.getElementById('input').addEventListener('input', convert);
+
+        // 페이지 로드 시 첫 예시 자동 로드
+        window.onload = () => {
+            useExample(0);
+        };
+    </script>
+</body>
+</html>
