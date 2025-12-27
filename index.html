@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>화학 반응식 변환기</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -12,165 +15,273 @@
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0F1419;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(52, 152, 219, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(26, 188, 156, 0.05) 0%, transparent 20%),
+                linear-gradient(180deg, #0F1419 0%, #1a1f2e 100%);
             min-height: 100vh;
-            padding: 20px;
+            padding: 40px 20px;
             display: flex;
             justify-content: center;
             align-items: center;
+            position: relative;
+        }
+
+        /* 배경 장식 요소 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(90deg, rgba(52, 152, 219, 0.03) 1px, transparent 1px),
+                linear-gradient(rgba(52, 152, 219, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            opacity: 0.5;
         }
 
         .container {
-            background: white;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
             border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-            padding: 40px;
-            max-width: 900px;
+            border: 1px solid rgba(52, 152, 219, 0.1);
+            box-shadow: 
+                0 20px 60px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            padding: 50px;
+            max-width: 1000px;
             width: 100%;
+            position: relative;
+        }
+
+        /* 헤더 영역 */
+        .header {
+            text-align: center;
+            margin-bottom: 48px;
+            position: relative;
         }
 
         h1 {
-            color: #667eea;
-            text-align: center;
-            margin-bottom: 10px;
-            font-size: 2em;
+            color: #FFFFFF;
+            font-size: 2.5em;
+            font-weight: 700;
+            margin-bottom: 12px;
+            letter-spacing: -0.03em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
         }
 
-        .subtitle {
-            text-align: center;
-            color: #666;
-            margin-bottom: 30px;
+        h1::before {
+            content: '⚗️';
             font-size: 0.9em;
         }
 
-        .input-section, .output-section {
-            margin-bottom: 25px;
+        .subtitle {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 1em;
+            font-weight: 400;
+            line-height: 1.6;
+        }
+
+        /* 입력 섹션 */
+        .input-section {
+            margin-bottom: 32px;
         }
 
         label {
             display: block;
             font-weight: 600;
-            margin-bottom: 8px;
-            color: #333;
+            margin-bottom: 12px;
+            color: #3498DB;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
         }
 
         textarea {
             width: 100%;
-            padding: 15px;
-            border: 2px solid #e0e0e0;
-            border-radius: 10px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(52, 152, 219, 0.2);
+            border-radius: 12px;
             font-size: 16px;
-            font-family: 'Courier New', monospace;
+            font-family: 'JetBrains Mono', 'SF Mono', monospace;
             resize: vertical;
-            transition: border-color 0.3s;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            color: #FFFFFF;
+            line-height: 1.8;
+        }
+
+        textarea::placeholder {
+            color: rgba(255, 255, 255, 0.3);
         }
 
         textarea:focus {
             outline: none;
-            border-color: #667eea;
+            background: rgba(255, 255, 255, 0.08);
+            border-color: #3498DB;
+            box-shadow: 
+                0 0 0 4px rgba(52, 152, 219, 0.1),
+                0 8px 24px rgba(52, 152, 219, 0.2);
         }
 
         #input {
-            min-height: 120px;
+            min-height: 140px;
         }
 
-        #output {
-            min-height: 120px;
-            background-color: #f8f9fa;
-        }
-
+        /* 버튼 그룹 */
         .button-group {
             display: flex;
-            gap: 10px;
-            margin-top: 20px;
+            gap: 16px;
+            margin: 32px 0;
             flex-wrap: wrap;
         }
 
         button {
             flex: 1;
-            padding: 12px 24px;
+            padding: 14px 28px;
             border: none;
             border-radius: 10px;
-            font-size: 16px;
+            font-size: 15px;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.3s;
-            min-width: 120px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            min-width: 140px;
+            font-family: 'Inter', sans-serif;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        button:active::before {
+            width: 300px;
+            height: 300px;
         }
 
         .btn-primary {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #3498DB 0%, #2980B9 100%);
             color: white;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
         }
 
         .btn-primary:hover {
             transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            box-shadow: 0 8px 25px rgba(52, 152, 219, 0.4);
         }
 
         .btn-secondary {
-            background: #f0f0f0;
-            color: #333;
+            background: rgba(255, 255, 255, 0.05);
+            color: #FFFFFF;
+            border: 1px solid rgba(52, 152, 219, 0.2);
         }
 
         .btn-secondary:hover {
-            background: #e0e0e0;
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(52, 152, 219, 0.4);
+            transform: translateY(-2px);
         }
 
+        /* 출력 섹션 - 글래스모피즘 강조 */
+        .output-section {
+            margin-bottom: 32px;
+        }
+
+        #output {
+            min-height: 140px;
+            background: linear-gradient(135deg, rgba(52, 152, 219, 0.1) 0%, rgba(26, 188, 156, 0.1) 100%);
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(26, 188, 156, 0.3);
+            box-shadow: 
+                0 8px 32px rgba(26, 188, 156, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        /* 예시 섹션 */
         .examples {
-            background: #f8f9fa;
-            padding: 20px;
-            border-radius: 10px;
-            margin-top: 25px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(52, 152, 219, 0.1);
+            padding: 28px;
+            border-radius: 16px;
+            margin-top: 32px;
         }
 
         .examples h3 {
-            color: #667eea;
-            margin-bottom: 15px;
+            color: #1ABC9C;
+            margin-bottom: 20px;
             font-size: 1.1em;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
         }
 
         .example-item {
-            background: white;
-            padding: 12px;
-            margin-bottom: 10px;
-            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(52, 152, 219, 0.15);
+            padding: 16px 18px;
+            margin-bottom: 12px;
+            border-radius: 10px;
             cursor: pointer;
-            transition: all 0.3s;
-            border: 1px solid #e0e0e0;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         .example-item:hover {
-            border-color: #667eea;
-            transform: translateX(5px);
+            background: rgba(52, 152, 219, 0.1);
+            border-color: rgba(52, 152, 219, 0.4);
+            transform: translateX(6px);
+            box-shadow: 0 4px 16px rgba(52, 152, 219, 0.2);
         }
 
         .example-before {
-            color: #666;
-            font-family: 'Courier New', monospace;
-            font-size: 0.9em;
-            margin-bottom: 5px;
+            color: rgba(255, 255, 255, 0.5);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85em;
+            margin-bottom: 6px;
+            font-weight: 400;
         }
 
         .example-after {
-            color: #333;
+            color: #FFFFFF;
             font-size: 1.1em;
+            font-weight: 500;
+            font-family: 'JetBrains Mono', monospace;
         }
 
+        /* 알림 */
         .notification {
             position: fixed;
-            top: 20px;
-            right: 20px;
-            background: #4caf50;
+            top: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, #1ABC9C 0%, #16A085 100%);
             color: white;
-            padding: 15px 25px;
+            padding: 16px 28px;
             border-radius: 10px;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(26, 188, 156, 0.4);
             opacity: 0;
             transform: translateY(-20px);
-            transition: all 0.3s;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
             z-index: 1000;
+            font-weight: 500;
+            font-size: 14px;
         }
 
         .notification.show {
@@ -179,22 +290,34 @@
         }
 
         .help-text {
-            color: #666;
+            color: rgba(255, 255, 255, 0.5);
             font-size: 0.85em;
-            margin-top: 5px;
+            margin-top: 10px;
+            line-height: 1.6;
+            font-weight: 400;
+        }
+
+        /* 제작자 정보 */
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 24px;
+            border-top: 1px solid rgba(52, 152, 219, 0.1);
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.9em;
         }
 
         @media (max-width: 600px) {
             .container {
-                padding: 20px;
+                padding: 30px 20px;
             }
 
             h1 {
-                font-size: 1.5em;
+                font-size: 1.8em;
             }
 
             button {
-                min-width: 100px;
+                min-width: 100%;
                 font-size: 14px;
             }
         }
@@ -202,16 +325,18 @@
 </head>
 <body>
     <div class="container">
-        <h1>⚗️ 화학 반응식 변환기</h1>
-        <p class="subtitle">화학식을 입력하면 한글 문서에 붙여넣을 수 있는 형식으로 변환합니다</p>
+        <div class="header">
+            <h1>화학 반응식 변환기</h1>
+            <p class="subtitle">화학식을 입력하면 한글 문서에 붙여넣을 수 있는 형식으로 변환합니다</p>
+        </div>
 
         <div class="input-section">
-            <label for="input">화학 반응식 입력</label>
-            <textarea id="input" placeholder="예: 2H2 + O2 -> 2H2O(l)
-2HCl(aq) + CaCO3(s) -> CaCl2(aq) + H2O(l) + CO2(g)↑
+            <label for="input">⚛️ 화학 반응식 입력</label>
+            <textarea id="input" placeholder="예: 2H2(g) + O2(g) -> 2H2O(l)
+CaCO3(s) + 2HCl(aq) -> CaCl2(aq) + H2O(l) + CO2(g)↑
 Fe^3+ + 3OH^- -> Fe(OH)3(s)↓"></textarea>
             <p class="help-text">
-                💡 사용법: 숫자는 그대로, 상태는 (s), (l), (g), (aq), 이온은 ^2+, ^3-, 화살표는 -> 또는 <-> 사용
+                💡 사용법: 숫자는 그대로, 상태는 (s), (l), (g), (aq), 이온은 ^2+, ^3-, 화살표는 정반응 ->, 역반응 <-, 가역반응 <-> 사용
             </p>
         </div>
 
@@ -222,7 +347,7 @@ Fe^3+ + 3OH^- -> Fe(OH)3(s)↓"></textarea>
         </div>
 
         <div class="output-section">
-            <label for="output">변환된 결과 (한글에 붙여넣기)</label>
+            <label for="output">✨ 변환된 결과 (한글에 붙여넣기)</label>
             <textarea id="output" readonly></textarea>
         </div>
 
@@ -230,13 +355,13 @@ Fe^3+ + 3OH^- -> Fe(OH)3(s)↓"></textarea>
             <h3>📚 예시 (클릭하면 입력창에 자동 입력)</h3>
             
             <div class="example-item" onclick="useExample(0)">
-                <div class="example-before">입력: 2H2 + O2 -> 2H2O</div>
-                <div class="example-after">결과: 2H₂ + O₂ → 2H₂O</div>
+                <div class="example-before">입력: 2H2(g) + O2(g) -> 2H2O(l)</div>
+                <div class="example-after">결과: 2H₂(g) + O₂(g) → 2H₂O(l)</div>
             </div>
 
             <div class="example-item" onclick="useExample(1)">
-                <div class="example-before">입력: 2HCl(aq) + CaCO3(s) -> CaCl2(aq) + H2O(l) + CO2(g)↑</div>
-                <div class="example-after">결과: 2HCl(aq) + CaCO₃(s) → CaCl₂(aq) + H₂O(l) + CO₂(g)↑</div>
+                <div class="example-before">입력: CaCO3(s) + 2HCl(aq) -> CaCl2(aq) + H2O(l) + CO2(g)↑</div>
+                <div class="example-after">결과: CaCO₃(s) + 2HCl(aq) → CaCl₂(aq) + H₂O(l) + CO₂(g)↑</div>
             </div>
 
             <div class="example-item" onclick="useExample(2)">
@@ -255,7 +380,7 @@ Fe^3+ + 3OH^- -> Fe(OH)3(s)↓"></textarea>
             </div>
         </div>
 
-        <div style="text-align: center; margin-top: 30px; padding-top: 20px; border-top: 2px solid #e0e0e0; color: #666; font-size: 0.9em;">
+        <div class="footer">
             <p>제작자: 오산고 정지수 (osanchem@osan.hs.kr)</p>
         </div>
     </div>
@@ -264,8 +389,8 @@ Fe^3+ + 3OH^- -> Fe(OH)3(s)↓"></textarea>
 
     <script>
         const examples = [
-            "2H2 + O2 -> 2H2O",
-            "2HCl(aq) + CaCO3(s) -> CaCl2(aq) + H2O(l) + CO2(g)↑",
+            "2H2(g) + O2(g) -> 2H2O(l)",
+            "CaCO3(s) + 2HCl(aq) -> CaCl2(aq) + H2O(l) + CO2(g)↑",
             "Fe^3+ + 3OH^- -> Fe(OH)3(s)↓",
             "N2(g) + 3H2(g) <-> 2NH3(g)",
             "CH4 + 2O2 -> CO2 + 2H2O + 열"
