@@ -328,6 +328,13 @@
         <div class="header">
             <h1>화학 반응식 변환기</h1>
             <p class="subtitle">화학식을 입력하면 한글 문서에 붙여넣을 수 있는 형식으로 변환합니다</p>
+            <div style="background: rgba(26, 188, 156, 0.15); border: 1px solid rgba(26, 188, 156, 0.3); border-radius: 10px; padding: 16px; margin-top: 20px;">
+                <p style="color: #1ABC9C; font-weight: 600; margin-bottom: 8px; font-size: 0.95em;">💡 사용 방법</p>
+                <p style="color: rgba(255, 255, 255, 0.85); font-size: 0.9em; line-height: 1.6; margin: 0;">
+                    <strong style="color: #3498DB;">일반 문서 본문</strong>에 입력할 때 → <strong>"일반 복사"</strong> 버튼 사용<br>
+                    <strong style="color: #3498DB;">수식 편집기</strong>에 입력할 때 → <strong>"수식용 복사"</strong> 버튼 사용
+                </p>
+            </div>
         </div>
 
         <div class="input-section">
@@ -342,13 +349,22 @@ Fe^3+ + 3OH^- -> Fe(OH)3(s)↓"></textarea>
 
         <div class="button-group">
             <button class="btn-primary" onclick="convert()">🔄 변환하기</button>
-            <button class="btn-secondary" onclick="copyToClipboard()">📋 복사하기</button>
+            <button class="btn-secondary" onclick="copyToClipboard()">📋 일반 복사</button>
+            <button class="btn-secondary" onclick="copyFormulaFormat()">📐 수식용 복사</button>
             <button class="btn-secondary" onclick="clearAll()">🗑️ 지우기</button>
         </div>
 
         <div class="output-section">
-            <label for="output">✨ 변환된 결과 (한글에 붙여넣기)</label>
+            <label for="output">✨ 변환된 결과 (일반 텍스트용)</label>
             <textarea id="output" readonly></textarea>
+        </div>
+
+        <div class="output-section">
+            <label for="formula-output">📐 수식 편집기용 (LaTeX 형식)</label>
+            <textarea id="formula-output" readonly style="background: rgba(26, 188, 156, 0.08); border-color: rgba(26, 188, 156, 0.25);"></textarea>
+            <p class="help-text">
+                💡 한글 수식 편집기에 붙여넣기: Ctrl+N+M (수식 입력 모드) → 붙여넣기
+            </p>
         </div>
 
         <div class="examples">
@@ -437,6 +453,30 @@ Fe^3+ + 3OH^- -> Fe(OH)3(s)↓"></textarea>
             });
 
             document.getElementById('output').value = output;
+            
+            // 수식용 출력도 업데이트
+            document.getElementById('formula-output').value = convertToFormulaFormat();
+        }
+
+        function convertToFormulaFormat() {
+            const input = document.getElementById('input').value;
+            let output = input;
+
+            // 화살표는 rm 명령어를 사용한 형식으로
+            output = output.replace(/<->/g, ' {rm ⇄} ');
+            output = output.replace(/->/g, ' {rm →} ');
+            output = output.replace(/<-/g, ' {rm ←} ');
+
+            // 이온 전하를 LaTeX 형식으로 (^2+ -> ^{2+})
+            output = output.replace(/\^([0-9+-]+)/g, '^{$1}');
+
+            // 화학식의 숫자를 아래첨자로 (H2O -> H_{2}O)
+            output = output.replace(/([A-Z][a-z]?)([0-9]+)/g, '$1_{$2}');
+
+            // 괄호 뒤의 숫자도 아래첨자로
+            output = output.replace(/\)([0-9]+)/g, ')_{$1}');
+
+            return output;
         }
 
         function copyToClipboard() {
@@ -444,11 +484,26 @@ Fe^3+ + 3OH^- -> Fe(OH)3(s)↓"></textarea>
             output.select();
             document.execCommand('copy');
             
-            showNotification();
+            showNotification('📋 일반 텍스트가 복사되었습니다!');
         }
 
-        function showNotification() {
+        function copyFormulaFormat() {
+            const formulaText = convertToFormulaFormat();
+            
+            // 임시 textarea 생성하여 복사
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = formulaText;
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempTextarea);
+            
+            showNotification('📐 수식 형식이 복사되었습니다!');
+        }
+
+        function showNotification(message) {
             const notification = document.getElementById('notification');
+            notification.textContent = message;
             notification.classList.add('show');
             setTimeout(() => {
                 notification.classList.remove('show');
@@ -458,6 +513,7 @@ Fe^3+ + 3OH^- -> Fe(OH)3(s)↓"></textarea>
         function clearAll() {
             document.getElementById('input').value = '';
             document.getElementById('output').value = '';
+            document.getElementById('formula-output').value = '';
         }
 
         function useExample(index) {
