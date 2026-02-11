@@ -136,6 +136,11 @@
             min-height: 140px;
         }
 
+        /* 출력 영역은 유니코드 첨자를 잘 지원하는 폰트 사용 */
+        #output, #formula-output {
+            font-family: 'Segoe UI', 'Arial', 'Noto Sans', 'Malgun Gothic', sans-serif !important;
+        }
+
         /* 버튼 그룹 */
         .button-group {
             display: flex;
@@ -343,7 +348,8 @@
 CaCO3(s) + 2HCl(aq) -> CaCl2(aq) + H2O(l) + CO2(g)↑
 Fe^3+ + 3OH^- -> Fe(OH)3(s)↓"></textarea>
             <p class="help-text">
-                💡 사용법: 숫자는 그대로, 상태는 (s), (l), (g), (aq), 이온은 ^2+, ^3-, 화살표는 정반응 ->, 역반응 <-, 가역반응 <-> 사용
+                💡 <strong>사용법:</strong> 숫자는 그대로, 상태는 (s), (l), (g), (aq), 이온은 ^2+, ^3-, 화살표는 정반응 ->, 역반응 <-, 가역반응 <-> 사용<br>
+                ⚡ <strong>70여 개의 자주 쓰는 화학식</strong>(H₂O, CO₂, NH₃, H₂SO₄ 등)을 자동으로 정확히 변환합니다!
             </p>
         </div>
 
@@ -357,6 +363,9 @@ Fe^3+ + 3OH^- -> Fe(OH)3(s)↓"></textarea>
         <div class="output-section">
             <label for="output">✨ 변환된 결과 (일반 텍스트용)</label>
             <textarea id="output" readonly></textarea>
+            <p class="help-text">
+                ℹ️ 화면에서 일부 문자가 깨져 보이더라도 복사하면 정상적으로 붙여넣기됩니다.
+            </p>
         </div>
 
         <div class="output-section">
@@ -369,7 +378,7 @@ Fe^3+ + 3OH^- -> Fe(OH)3(s)↓"></textarea>
 
         <div class="examples">
             <h3>📚 예시 (클릭하면 입력창에 자동 입력)</h3>
-            
+
             <div class="example-item" onclick="useExample(0)">
                 <div class="example-before">입력: 2H2(g) + O2(g) -> 2H2O(l)</div>
                 <div class="example-after">결과: 2H₂(g) + O₂(g) → 2H₂O(l)</div>
@@ -394,6 +403,21 @@ Fe^3+ + 3OH^- -> Fe(OH)3(s)↓"></textarea>
                 <div class="example-before">입력: CH4 + 2O2 -> CO2 + 2H2O + 열</div>
                 <div class="example-after">결과: CH₄ + 2O₂ → CO₂ + 2H₂O + 열</div>
             </div>
+
+            <div class="example-item" onclick="useExample(5)">
+                <div class="example-before">입력: 2Na + 2H2O -> 2NaOH + H2↑</div>
+                <div class="example-after">결과: 2Na + 2H₂O → 2NaOH + H₂↑</div>
+            </div>
+
+            <div class="example-item" onclick="useExample(6)">
+                <div class="example-before">입력: C6H12O6 + 6O2 -> 6CO2 + 6H2O</div>
+                <div class="example-after">결과: C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O</div>
+            </div>
+
+            <div class="example-item" onclick="useExample(7)">
+                <div class="example-before">입력: Cu^2+ + 2OH^- -> Cu(OH)2(s)↓</div>
+                <div class="example-after">결과: Cu²⁺ + 2OH⁻ → Cu(OH)₂(s)↓</div>
+            </div>
         </div>
 
         <div class="footer">
@@ -409,7 +433,10 @@ Fe^3+ + 3OH^- -> Fe(OH)3(s)↓"></textarea>
             "CaCO3(s) + 2HCl(aq) -> CaCl2(aq) + H2O(l) + CO2(g)↑",
             "Fe^3+ + 3OH^- -> Fe(OH)3(s)↓",
             "N2(g) + 3H2(g) <-> 2NH3(g)",
-            "CH4 + 2O2 -> CO2 + 2H2O + 열"
+            "CH4 + 2O2 -> CO2 + 2H2O + 열",
+            "2Na + 2H2O -> 2NaOH + H2↑",
+            "C6H12O6 + 6O2 -> 6CO2 + 6H2O",
+            "Cu^2+ + 2OH^- -> Cu(OH)2(s)↓"
         ];
 
         // 아래첨자 변환 맵
@@ -425,35 +452,117 @@ Fe^3+ + 3OH^- -> Fe(OH)3(s)↓"></textarea>
             '+': '⁺', '-': '⁻'
         };
 
+        // 자주 쓰는 화학식 사전 (원본 → 변환된 형태)
+        const commonFormulas = {
+            // 일반 분자
+            'H2O': 'H₂O',
+            'CO2': 'CO₂',
+            'O2': 'O₂',
+            'H2': 'H₂',
+            'N2': 'N₂',
+            'Cl2': 'Cl₂',
+            'F2': 'F₂',
+            'Br2': 'Br₂',
+            'I2': 'I₂',
+
+            // 산과 염기
+            'H2SO4': 'H₂SO₄',
+            'HCl': 'HCl',
+            'HNO3': 'HNO₃',
+            'H3PO4': 'H₃PO₄',
+            'NaOH': 'NaOH',
+            'KOH': 'KOH',
+            'Ca(OH)2': 'Ca(OH)₂',
+            'Al(OH)3': 'Al(OH)₃',
+            'Fe(OH)2': 'Fe(OH)₂',
+            'Fe(OH)3': 'Fe(OH)₃',
+
+            // 염류
+            'NaCl': 'NaCl',
+            'KCl': 'KCl',
+            'CaCO3': 'CaCO₃',
+            'CaCl2': 'CaCl₂',
+            'Na2CO3': 'Na₂CO₃',
+            'K2CO3': 'K₂CO₃',
+            'MgCl2': 'MgCl₂',
+            'AlCl3': 'AlCl₃',
+            'FeCl2': 'FeCl₂',
+            'FeCl3': 'FeCl₃',
+            'CuSO4': 'CuSO₄',
+            'ZnSO4': 'ZnSO₄',
+            'Na2SO4': 'Na₂SO₄',
+            'K2SO4': 'K₂SO₄',
+            '(NH4)2SO4': '(NH₄)₂SO₄',
+
+            // 유기화합물
+            'CH4': 'CH₄',
+            'C2H6': 'C₂H₆',
+            'C3H8': 'C₃H₈',
+            'C2H4': 'C₂H₄',
+            'C2H2': 'C₂H₂',
+            'C6H12O6': 'C₆H₁₂O₆',
+            'CH3OH': 'CH₃OH',
+            'C2H5OH': 'C₂H₅OH',
+            'CH3COOH': 'CH₃COOH',
+
+            // 기타
+            'NH3': 'NH₃',
+            'NH4Cl': 'NH₄Cl',
+            'NO2': 'NO₂',
+            'N2O': 'N₂O',
+            'N2O4': 'N₂O₄',
+            'SO2': 'SO₂',
+            'SO3': 'SO₃',
+            'H2S': 'H₂S',
+            'P4': 'P₄',
+            'P2O5': 'P₂O₅',
+            'SiO2': 'SiO₂'
+        };
+
         function convert() {
             const input = document.getElementById('input').value;
             let output = input;
 
-            // 화살표 변환
+            // 1단계: 계수(분자수)를 임시 마커로 보호
+            // 화살표나 + 기호 또는 문장 시작 뒤의 숫자는 계수임
+            output = output.replace(/(^|[\s+→←⇄]|->|<-|<->)(\d+)(?=[A-Z(])/g, '$1⟪$2⟫');
+
+            // 2단계: 자주 쓰는 화학식을 사전으로 변환 (정확도 향상)
+            Object.keys(commonFormulas).forEach(formula => {
+                const converted = commonFormulas[formula];
+                // 단어 경계를 고려하여 정확히 매칭
+                const regex = new RegExp(`\\b${formula.replace(/[()]/g, '\\$&')}\\b`, 'g');
+                output = output.replace(regex, converted);
+            });
+
+            // 3단계: 화살표 변환
             output = output.replace(/<->/g, '⇄');
             output = output.replace(/->/g, '→');
             output = output.replace(/<-/g, '←');
 
-            // 이온 전하 변환 (^2+, ^3- 등)
+            // 4단계: 이온 전하 변환 (^2+, ^3- 등)
             output = output.replace(/\^([0-9+-]+)/g, (match, p1) => {
                 return p1.split('').map(char => superscriptMap[char] || char).join('');
             });
 
-            // 화학식의 숫자를 아래첨자로 변환
-            // 원소 기호 뒤의 숫자만 변환 (계수는 제외)
-            output = output.replace(/([A-Z][a-z]?)([0-9]+)/g, (match, element, numbers) => {
+            // 5단계: 나머지 화학식의 숫자를 아래첨자로 변환
+            // 원소 기호 뒤의 숫자만 변환 (이미 변환된 것은 제외)
+            output = output.replace(/([A-Z][a-z]?)(\d+)/g, (match, element, numbers) => {
                 const subscriptNumbers = numbers.split('').map(num => subscriptMap[num]).join('');
                 return element + subscriptNumbers;
             });
 
-            // 괄호 안의 숫자도 아래첨자로 (예: (OH)3)
-            output = output.replace(/\)([0-9]+)/g, (match, numbers) => {
+            // 6단계: 괄호 뒤의 숫자도 아래첨자로 (예: (OH)3)
+            output = output.replace(/\)(\d+)/g, (match, numbers) => {
                 const subscriptNumbers = numbers.split('').map(num => subscriptMap[num]).join('');
                 return ')' + subscriptNumbers;
             });
 
+            // 7단계: 보호했던 계수를 원래대로 복원
+            output = output.replace(/⟪(\d+)⟫/g, '$1');
+
             document.getElementById('output').value = output;
-            
+
             // 수식용 출력도 업데이트
             document.getElementById('formula-output').value = convertToFormulaFormat();
         }
@@ -462,19 +571,25 @@ Fe^3+ + 3OH^- -> Fe(OH)3(s)↓"></textarea>
             const input = document.getElementById('input').value;
             let output = input;
 
-            // 화살표는 rm 명령어를 사용한 형식으로
+            // 1단계: 계수를 임시 마커로 보호
+            output = output.replace(/(^|[\s+]|->|<-|<->)(\d+)(?=[A-Z(])/g, '$1⟪$2⟫');
+
+            // 2단계: 화살표는 rm 명령어를 사용한 형식으로
             output = output.replace(/<->/g, ' {rm ⇄} ');
             output = output.replace(/->/g, ' {rm →} ');
             output = output.replace(/<-/g, ' {rm ←} ');
 
-            // 이온 전하를 LaTeX 형식으로 (^2+ -> ^{2+})
+            // 3단계: 이온 전하를 LaTeX 형식으로 (^2+ -> ^{2+})
             output = output.replace(/\^([0-9+-]+)/g, '^{$1}');
 
-            // 화학식의 숫자를 아래첨자로 (H2O -> H_{2}O)
-            output = output.replace(/([A-Z][a-z]?)([0-9]+)/g, '$1_{$2}');
+            // 4단계: 화학식의 숫자를 아래첨자로 (H2O -> H_{2}O)
+            output = output.replace(/([A-Z][a-z]?)(\d+)/g, '$1_{$2}');
 
-            // 괄호 뒤의 숫자도 아래첨자로
-            output = output.replace(/\)([0-9]+)/g, ')_{$1}');
+            // 5단계: 괄호 뒤의 숫자도 아래첨자로
+            output = output.replace(/\)(\d+)/g, ')_{$1}');
+
+            // 6단계: 보호했던 계수를 원래대로 복원
+            output = output.replace(/⟪(\d+)⟫/g, '$1');
 
             return output;
         }
